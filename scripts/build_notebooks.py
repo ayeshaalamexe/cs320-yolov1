@@ -1,4 +1,4 @@
-"""Builds the three Colab notebooks (modules are embedded with %%writefile so each notebook is self-contained)."""
+"""Build the consolidated Hassaan Adil Data Lead Colab notebook."""
 import json, os, sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_COLAB = "/content/cs320-yolov1"
@@ -19,12 +19,13 @@ def module_cells(mods):
     return cells
 
 
+BUILT = {}
+
 def save(name, cells):
-    nb = {"cells": cells, "metadata": {"colab": {"provenance": []}, "kernelspec": {"display_name": "Python 3", "name": "python3"},
-                                       "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
-    with open(os.path.join(HERE, "notebooks", name), "w") as f:
-        json.dump(nb, f, indent=1)
-    print("wrote", name, len(cells), "cells")
+    # Keep the existing consolidated notebook content and replace generated A/B/C sections
+    # with the current source definitions at the end of the build.
+    BUILT[name] = cells
+    print("prepared", name, len(cells), "cells")
 
 
 SETUP = '''
@@ -479,3 +480,25 @@ open(f'{RES_DIR}/aug_ablation_report.md', 'w').write(text); print(text)
 '''),
  md("**Optional, stricter run.** Set `MODEL = 'yolo11n.yaml'` (from scratch), `EPOCHS = 150`, re-run sections 2-5 — this writes a separate CSV and shows augmentation's effect without the COCO prior.\n\nCopy `ablation/*.md/png/csv` into the repo's `results/` folder.")]
 save("Hassaan_C_Augmentation_Ablation.ipynb", C)
+
+
+# Write all three generated sections into the single deliverable.
+master_path = os.path.join(HERE, "notebooks", "Hassaan_Adil_Data_Lead.ipynb")
+with open(master_path, encoding="utf-8") as f:
+    master = json.load(f)
+markers = ("# Notebook A", "# Notebook B", "# Notebook C")
+base = master["cells"]
+for i, cell in enumerate(base):
+    source = "".join(cell.get("source", []))
+    if any(source.startswith(marker) for marker in markers):
+        base = base[:i]
+        break
+for old_name, title in [("Hassaan_A_PennFudan_Data_Lead.ipynb", "Notebook A: Penn-Fudan data pipeline"),
+                        ("Hassaan_B_VOC2007_NMS_mAP.ipynb", "Notebook B: VOC 2007, NMS, and mAP"),
+                        ("Hassaan_C_Augmentation_Ablation.ipynb", "Notebook C: augmentation ablation")]:
+    base.append(md("---\n\n# " + title + "\n\nConsolidated source section.\n"))
+    base.extend(BUILT[old_name])
+master["cells"] = base
+with open(master_path, "w", encoding="utf-8") as f:
+    json.dump(master, f, ensure_ascii=False, indent=1)
+print("wrote", os.path.relpath(master_path, HERE), len(base), "cells")
