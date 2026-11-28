@@ -8,3 +8,5 @@ runs/
 VOCdevkit/
 PennFudanPed/
 PennFudanYOLO/images/
+*.cache
+.pytest_cache/
