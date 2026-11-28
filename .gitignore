@@ -10,3 +10,4 @@ PennFudanPed/
 PennFudanYOLO/images/
 *.cache
 .pytest_cache/
+/.notebook_build/

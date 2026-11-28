@@ -1,4 +1,4 @@
-"""Build the consolidated Hassaan Adil Data Lead Colab notebook."""
+"""Build an ignored A/B/C preview; the handover notebook is data_lead__code_file.ipynb."""
 import json, os, sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_COLAB = "/content/cs320-yolov1"
@@ -482,23 +482,20 @@ open(f'{RES_DIR}/aug_ablation_report.md', 'w').write(text); print(text)
 save("Hassaan_C_Augmentation_Ablation.ipynb", C)
 
 
-# Write all three generated sections into the single deliverable.
-master_path = os.path.join(HERE, "notebooks", "Hassaan_Adil_Data_Lead.ipynb")
-with open(master_path, encoding="utf-8") as f:
-    master = json.load(f)
-markers = ("# Notebook A", "# Notebook B", "# Notebook C")
-base = master["cells"]
-for i, cell in enumerate(base):
-    source = "".join(cell.get("source", []))
-    if any(source.startswith(marker) for marker in markers):
-        base = base[:i]
-        break
+# Keep generated previews out of the notebooks folder so they cannot be
+# confused with or overwrite the original data lead handover notebook.
+master_path = os.path.join(HERE, ".notebook_build", "Hassaan_Adil_Data_Lead_preview.ipynb")
+os.makedirs(os.path.dirname(master_path), exist_ok=True)
+base = []
 for old_name, title in [("Hassaan_A_PennFudan_Data_Lead.ipynb", "Notebook A: Penn-Fudan data pipeline"),
                         ("Hassaan_B_VOC2007_NMS_mAP.ipynb", "Notebook B: VOC 2007, NMS, and mAP"),
                         ("Hassaan_C_Augmentation_Ablation.ipynb", "Notebook C: augmentation ablation")]:
     base.append(md("---\n\n# " + title + "\n\nConsolidated source section.\n"))
     base.extend(BUILT[old_name])
-master["cells"] = base
+master = {"cells": base, "metadata": {"colab": {"provenance": []},
+                                     "kernelspec": {"display_name": "Python 3", "name": "python3"},
+                                     "language_info": {"name": "python"}},
+          "nbformat": 4, "nbformat_minor": 5}
 with open(master_path, "w", encoding="utf-8") as f:
     json.dump(master, f, ensure_ascii=False, indent=1)
 print("wrote", os.path.relpath(master_path, HERE), len(base), "cells")

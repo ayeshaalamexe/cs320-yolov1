@@ -1,19 +1,29 @@
-# How to push Hassaan's work to GitHub
+# Hassaan handover and GitHub push
 
-1. In Colab run notebook **A**, then **B**, then **C**. Results land in `My Drive/yolo_project/` (`github_ready/`, `ablation/`).
-2. On your computer:
-```bash
-git clone https://github.com/ayeshaalamexe/cs320-yolov1.git && cd cs320-yolov1
-git checkout -b hassaan/data-lead
-# unzip hassaan_deliverables.zip over the repo folder (adds yolotools/ tests/ scripts/ notebooks/ docs/ README.md requirements.txt .gitignore)
-# replace PennFudanYOLO/ metadata + labels with Drive/github_ready/PennFudanYOLO/*  (keep the team's split_manifest.csv unchanged)
-mkdir -p results && cp <Drive>/ablation/* results/
-python -m pytest tests -q          # expect all green
-git add -A && git status           # check: no .pt / .zip / images/ files
-git commit -m "Data lead: Penn-Fudan pipeline, VOC2007 loader, NMS, mAP, augmentation ablation"
-git push -u origin hassaan/data-lead
+The single Hassaan notebook for Sara is `notebooks/data_lead__code_file.ipynb`. Its cells and outputs are preserved exactly. Sara should continue her experiments in a new section of this notebook. Ayesha?s work remains under `Paper lead/`.
+
+## Verify the handover
+
+From the repository root, run:
+
+```powershell
+python -m pytest tests -q
+git status --short
 ```
-3. Open a pull request (or push to `main` if the team does that). Split into several commits if you like, e.g.
-   `Add Penn-Fudan conversion + quality checks`, `Add VOC2007 loader`, `Add NMS and mAP with tests`, `Add augmentation ablation + results`.
-4. Re-save the executed notebooks (File > Save a copy in GitHub, or download .ipynb) so outputs are visible in the repo.
-5. Tell Ayesha/Sara: the loaders, `postprocess_yolov1` and `evaluate_yolov1` are ready to use (see README).
+
+The prepared Penn-Fudan images and labels are in `PennFudanYOLO/`. Do not add model checkpoints, archives, the local `hassaan_work/` scratch folder, or unrelated files.
+
+## Push the Hassaan handover branch
+
+In the existing checkout, stage only the handover documentation, notebook structure, and builder changes:
+
+```powershell
+git switch hassaan/data-lead
+git add -A -- README.md .gitignore docs/GITHUB_PUSH_GUIDE.md scripts/build_notebooks.py notebooks
+git status --short
+git diff --cached --stat
+git commit -m "Keep one Hassaan data lead notebook for Sara"
+git push origin hassaan/data-lead
+```
+
+Open a pull request from `hassaan/data-lead` to `main` if the team uses pull requests.
