@@ -35,7 +35,7 @@ Both models use the same ground truth, scorer and thresholds. Details: `results/
 - `YOLOv1_PennFudan_CS320.ipynb` - original team notebook.
 - `yolotools/` - reusable dataset, augmentation, NMS, metrics, evaluation, and ablation code.
 - `scripts/` - Penn-Fudan preparation CLI and notebook builder.
-- `PennFudanYOLO/` - prepared YOLO images and labels, split manifest, metadata, quality reports, and dataset figures.
+- `PennFudanYOLO/` - canonical prepared YOLO images and labels, split manifest, metadata, quality reports, and dataset figures. Member 1 output files that exactly duplicated these canonical outputs were removed; Hassaan's expanded data checks remain in `hassaan_work/`.
 - `results/` - augmentation results and unified comparison outputs. Unified outputs have one canonical location: `results/unified/`.
 - `docs/` - data lead report, unified evaluation protocol, and Git handover notes.
 - `tests/` - automated checks for core data and evaluation utilities.
