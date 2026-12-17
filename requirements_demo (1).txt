@@ -1,0 +1,9 @@
+numpy
+pandas
+pillow
+torch
+torchvision
+ultralytics
+streamlit
+torchmetrics
+plotly
